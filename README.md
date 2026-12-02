@@ -2,7 +2,7 @@
 
 RawLab 0.14.1 iOS with **only the LibRaw demosaic replaced by Alcedo DemosaicNet camera RGB**.
 The native `sony2fuji` RAW pipeline remains active for white balance, camera matrix, tone, LUT,
-geometry and export.
+geometry, **Lensfun lens correction** and export.
 
 ## Release
 
@@ -11,34 +11,39 @@ https://github.com/solomontsao/Raw_resolution_on_iPhone/releases/tag/rawlab-revi
 ## Assets
 
 - `RawLab_revised.ipa` — unsigned iOS IPA. Sign with Sideloadly and your own Apple ID.
-- `RawLab_revised-source.tar.gz` — modified source, native C++ RGB override, `RawLabNeural`
-  package, model resources and Xcode 16 compatibility patches.
-- `RAWWLAB_REVISED.md` — architecture/build notes.
+- `RawLab_revised-source.tar.gz` — source, native C++ RGB override, `RawLabNeural` package,
+  models, Lensfun build integration and Xcode 16 compatibility patches.
+- `RAWWLAB_REVISED.md` — architecture/build/verification notes.
 - `SHA256SUMS.txt` — checksums.
 
 ## Native integration
 
 - `RAWRGBOverride` in `RAWProcessOptions`.
 - `sony2fuji_session_set_rgb_override` C ABI.
-- Neural camera RGB is written into LibRaw's post-`dcraw_process` image; active WB multipliers
-  are applied by the native core. All later native RAW stages are unchanged.
+- Neural camera RGB is written into LibRaw's post-`dcraw_process` image; active WB multipliers are
+  applied by the native core. All later native RAW stages are unchanged.
 - 61 MP full resolution uses the band-streamed **linear 16-bit** Alcedo camera-RGB path.
 - Any neural failure falls back to the original LibRaw demosaic.
 
-## Build and verification
+## Lensfun / X-Trans
 
-- `sony2fuji` rebuilt from source under **Xcode 16.4** with LibRaw 0.22.2, Adobe DNG SDK 1.7.1,
-  libtiff 4.7.1, OpenCV 4.12 and wavelib.
-- Xcode 16 SDK compatibility patches for two new HDR constants.
-- Lensfun/X3F/GPU disabled in this native build; they do not affect Alcedo demosaic or the native
-  RAW colour/tone path.
+- Native build now enables **Lensfun 0.3.4 + GLib + pcre2**; Lensfun XML is bundled inside
+  `sony2fuji.framework` and the lens correction stage runs.
+- Fujifilm X-Trans RAF opens on the physical iPhone 17 (verified with `DSCF9376.RAF`).
+- X3F (Sigma) and GPU acceleration remain disabled; Fujifilm X-Trans uses LibRaw and is not
+  affected.
+
+## Build / verification
+
+- `sony2fuji` rebuilt under **Xcode 16.4** with LibRaw 0.22.2, Adobe DNG SDK 1.7.1, libtiff 4.7.1,
+  OpenCV 4.12, wavelib and Lensfun 0.3.4.
 - macOS neural camera-RGB test passed with a real Sony A7CR ARW.
-- Installed and imported the ARW in an iPhone 16 simulator; CoreML loaded `DemosaicNetBayer`.
-- **No physical-iPhone test** in the build environment. IPA is unsigned.
+- Installed and launched on iPhone 17; Sony A7CR ARW and Fujifilm X-Trans RAF both display.
+- IPA is unsigned; no physical export test was performed in this build environment.
 
 ## SHA-256
 
 ```
-37c8baf498e0ca867d415dd01da0db151a95c41bf061e759cd98fed9b48e9bdc  RawLab_revised.ipa
-660564f5a7d89c76d4bff0877e4dd207a2b2b79c1ac1250e59b89ccaa87d3eed  RawLab_revised-source.tar.gz
+711bc5f8c417f12d8128f1d0de09c01909e5d318d57127f091226fd88b697ade  RawLab_revised.ipa
+fad80ee19aead4ad46372647a3ead669367452c113a94272b0316e5a94bb6801  RawLab_revised-source.tar.gz
 ```
