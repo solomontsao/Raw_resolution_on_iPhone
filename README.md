@@ -2,6 +2,10 @@
 
 RawLab 0.14.1 iOS build with **Alcedo DemosaicNet neural RAW decode**.
 
+## Release
+
+https://github.com/solomontsao/Raw_resolution_on_iPhone/releases/tag/rawlab-revised-v0.14.1
+
 ## Artifacts
 
 - `RawLab_revised.ipa` — unsigned iOS IPA. Sign with Sideloadly using your own Apple ID.
